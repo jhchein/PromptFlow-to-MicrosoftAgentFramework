@@ -1,0 +1,44 @@
+[project]
+name = "promptflow-to-agent-framework"
+version = "0.1.0"
+description = "Demo repo: migrate Azure PromptFlow applications to Microsoft Agent Framework"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    "agent-framework",
+    "azure-identity",
+    "python-dotenv",
+    "requests",
+    "beautifulsoup4",
+]
+
+[project.optional-dependencies]
+evaluation = [
+    "azure-ai-evaluation",
+    "azure-ai-projects",
+]
+foundry = [
+    "azure-ai-projects",
+]
+all = [
+    "azure-ai-evaluation",
+    "azure-ai-projects",
+]
+dev = [
+    "ruff",
+]
+
+[tool.uv]
+# agent-framework is pre-release (1.0.0b*); allow uv to install it without --pre
+prerelease = "if-necessary-or-explicit"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.format]
+quote-style = "double"

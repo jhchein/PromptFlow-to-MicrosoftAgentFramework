@@ -2,10 +2,20 @@
 
 ## Security
 
-- Secrets handling: _TBD_ (where stored, how managed)
+- Secrets handling: `.env` file (gitignored). Template provided as `.env.sample`.
+- Never commit credentials, API keys, or connection strings.
+- Use `DefaultAzureCredential` (azure-identity) for Azure service access where supported.
 
 ## Privacy & Data Handling
 
-- PII policy: _TBD_ (what is prohibited in logs)
+- PII policy: No PII in logs. Use correlation IDs for tracing.
+- Demo datasets must not contain real customer data.
 
-<!-- /bootstrap may add sections (auth model, networking, compliance, SLOs) based on what's relevant to your project. -->
+## Auth Model
+
+- Azure Identity (`DefaultAzureCredential`) for Foundry Agent Service and Azure AI Search.
+- API keys only as fallback for local development, stored in `.env`.
+
+## Networking
+
+- N/A — demo repo uses public endpoints. No private networking required.

@@ -1,65 +1,181 @@
-# copilot-agent-modes
+# PromptFlow → Microsoft Agent Framework
 
-> Opinionated, project-independent agent modes for GitHub Copilot — copy into your repo, run `/bootstrap`, start building.
+> Migrate Azure PromptFlow applications to the **Microsoft Agent Framework** (`agent-framework`) and **Azure AI Foundry Agent Service** (`azure-ai-projects`).
 
-## What is this?
+This repository demonstrates how to take existing PromptFlow DAG-based flows and rewrite them as code-first agents — with evaluation, observability, and Foundry deployment.
 
-A ready-to-use set of Copilot prompt files that give you **structured agent modes** (think → explore → architect → execute → debug → document), **always-on guardrails**, and a **project-spec scaffolding** that gets filled interactively.
+## Examples
 
-## Quick start
+| #   | Example                 | Pattern                                  | Key concepts                                                         |
+| --- | ----------------------- | ---------------------------------------- | -------------------------------------------------------------------- |
+| 1   | `src/wikipedia/`        | Linear pipeline → Agent with tools       | Tool definitions, prompt extraction, chat history, basic tracing     |
+| 2   | `src/function_calling/` | Function calling → Agent + Foundry       | Tool schemas, LLM-driven routing, Foundry Agent Service deployment   |
+| 3   | `src/autonomous_agent/` | AutoGPT loop → Multi-agent orchestration | Agentic loops, multi-step reasoning, wiki search + Python REPL tools |
 
-1. Use this template (or copy `.github/` and `project-spec/` into your repo).
-2. Open Copilot Chat and run `/bootstrap`.
-3. Answer the questions — it fills `project-spec/` and generates instruction files tailored to your codebase.
-4. Use the modes as you work.
+Each example includes:
 
-## Workflow
+- `promptflow/` — original PromptFlow flow (read-only reference)
+- `agent_framework/` — migrated code-first agent
+- `foundry/` — Azure AI Foundry Agent Service variant (where applicable)
+- `evaluation/` — evaluation scripts using `azure-ai-evaluation`
 
-```text
-/bootstrap       → onboard project, fill spec, generate instruction files
-     ↓
-/thinker         → explore options, no commitment
-/exploration     → divergent thinking, 3–6 options with trade-offs
-     ↓
-/architect       → collapse into one structure, define contracts
-     ↓
-/execution       → implement agreed changes
-     ↓
-/debugger        → diagnose issues, fix only with proof
-/documenter      → record what exists, nothing more
+## Prerequisites
+
+- **Python 3.11+**
+- **[uv](https://docs.astral.sh/uv/)** — fast Python package manager
+- **Azure subscription** with:
+  - Azure OpenAI resource with a `gpt-4o` deployment
+  - (Optional) Azure AI Foundry project for Agent Service examples
+  - (Optional) Application Insights for tracing
+
+## Setup
+
+### 1. Install uv
+
+```bash
+# macOS / Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Windows
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+
+# Or via pip (any OS)
+pip install uv
 ```
 
-## What's included
+### 2. Clone and sync
 
-```text
-.github/
-  copilot-instructions.md          # Always-on guardrails (constitutional)
-  prompts/                         # Slash-command modes
-    bootstrap.prompt.md            # /bootstrap — first-run onboarding
-    thinker.prompt.md              # /thinker  — planning, options as real options
-    exploration.prompt.md          # /exploration — divergent thinking, 3–6 options
-    architect.prompt.md            # /architect — structure, contracts, boundaries
-    execution.prompt.md            # /execution — implement agreed changes
-    debugger.prompt.md             # /debugger — diagnose, minimal fix only
-    documenter.prompt.md           # /documenter — record facts, nothing more
-  instructions/                    # Path-scoped rules (empty — created per project)
-project-spec/                      # Project-specific source of truth (TBD placeholders)
-examples/instructions/             # Reference instruction files for inspiration
+```bash
+git clone https://github.com/yourorg/PromptFlow-to-MicrosoftAgentFramework.git
+cd PromptFlow-to-MicrosoftAgentFramework
+
+# Create .venv + install all dependencies (base + evaluation + foundry + dev)
+uv sync --extra evaluation --extra foundry --extra dev
 ```
 
-## Design principles
+> **Note:** `agent-framework` is currently in beta (`1.0.0b*`). The `[tool.uv]` section in `pyproject.toml` is configured to allow pre-release packages automatically — no `--pre` flag needed.
 
-- **Always-on instructions are a constitution**, not a playbook — short, behavioral, every token earns its place.
-- **Prompt files are modes**, invoked via slash commands — each has a clear scope and boundary.
-- **Instruction files are path-scoped rules**, auto-applied by file pattern — generated per project by `/bootstrap`.
-- **Project-spec is the only project-specific content** — everything else is reusable across projects.
+### 3. Configure environment
 
-## Customizing
+```bash
+cp .env.sample .env
+# Edit .env with your Azure OpenAI endpoint and deployment name
+```
 
-- **Modify any prompt** to match your working style — they're just Markdown files.
-- **Add modes** by creating new `.prompt.md` files in `.github/prompts/`.
-- **Instruction files** are generated per-project. See `examples/instructions/` for what good ones look like.
-- **Project-spec** placeholders use `_TBD_` — fill them via `/bootstrap` or manually.
+Then authenticate to Azure:
+
+```bash
+az login
+```
+
+### 4. Run an example
+
+```bash
+# Run the wikipedia agent
+uv run python -m src.wikipedia.agent_framework.main
+
+# Run with a specific question
+uv run python -m src.wikipedia.agent_framework.main "What is the history of Python?"
+```
+
+## Dependency management with uv
+
+This project uses **[uv](https://docs.astral.sh/uv/)** for dependency management. uv replaces pip, pip-tools, and virtualenv with a single fast tool.
+
+### Key files
+
+| File              | Purpose                                           | Committed?      |
+| ----------------- | ------------------------------------------------- | --------------- |
+| `pyproject.toml`  | Project metadata + dependency declarations        | Yes             |
+| `uv.lock`         | Exact resolved versions (cross-platform lockfile) | Yes             |
+| `.python-version` | Pinned Python version (`3.11`)                    | Yes             |
+| `.venv/`          | Virtual environment (auto-created by `uv sync`)   | No (gitignored) |
+
+### Common commands
+
+```bash
+# Install all deps (creates .venv if missing)
+uv sync
+
+# Install with optional extras
+uv sync --extra evaluation --extra foundry --extra dev
+
+# Add a new dependency
+uv add <package>
+
+# Add a dev dependency
+uv add --group dev <package>
+
+# Run a script through the managed environment
+uv run python script.py
+
+# Run ruff linter
+uv run ruff check .
+
+# Update lockfile after manual pyproject.toml edits
+uv lock
+```
+
+### Dependency groups
+
+| Group        | Packages                                                                           | When to install                        |
+| ------------ | ---------------------------------------------------------------------------------- | -------------------------------------- |
+| _base_       | `agent-framework`, `azure-identity`, `python-dotenv`, `requests`, `beautifulsoup4` | Always                                 |
+| `evaluation` | `azure-ai-evaluation`, `azure-ai-projects`                                         | Running evaluation scripts             |
+| `foundry`    | `azure-ai-projects`                                                                | Running Foundry Agent Service examples |
+| `dev`        | `ruff`                                                                             | Contributing / linting                 |
+
+## Environment variables
+
+See [.env.sample](.env.sample) for the full list. Key variables:
+
+| Variable                                | Required | Description                                                                                        |
+| --------------------------------------- | -------- | -------------------------------------------------------------------------------------------------- |
+| `AZURE_AI_PROJECT_ENDPOINT`             | Yes      | AI Foundry project endpoint (`https://<ai-services>.services.ai.azure.com/api/projects/<project>`) |
+| `AZURE_AI_MODEL_DEPLOYMENT_NAME`        | Yes      | Model deployment name (e.g., `gpt-5.1`)                                                            |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | Optional | For OpenTelemetry tracing                                                                          |
+
+Authentication uses `DefaultAzureCredential` — run `az login` first. All examples use the Foundry endpoint exclusively; no separate Azure OpenAI endpoint is needed.
+
+## Project structure
+
+```
+├── pyproject.toml                # Dependencies + tool config
+├── uv.lock                       # Lockfile (committed)
+├── .python-version               # Pinned Python version
+├── .env.sample                   # Environment variable template
+├── src/
+│   ├── wikipedia/                # Example 1: Linear pipeline (simple)
+│   │   ├── promptflow/           # Original PF flow (read-only)
+│   │   ├── agent_framework/      # Migrated agent
+│   │   ├── foundry/              # Foundry variant
+│   │   └── evaluation/           # Eval scripts + dataset
+│   ├── function_calling/         # Example 2: Function calling (intermediate)
+│   │   ├── promptflow/
+│   │   ├── agent_framework/
+│   │   ├── foundry/
+│   │   └── evaluation/
+│   └── autonomous_agent/         # Example 3: Agentic loops (advanced)
+│       ├── promptflow/
+│       ├── agent_framework/
+│       └── evaluation/
+└── .github/                      # CI, instructions, prompts
+```
+
+## SDK versions
+
+| Package               | Version  | Status             |
+| --------------------- | -------- | ------------------ |
+| `agent-framework`     | 1.0.0b\* | Beta (pre-release) |
+| `azure-ai-projects`   | 1.0.0    | GA                 |
+| `azure-ai-evaluation` | 1.15.0   | GA                 |
+| `azure-identity`      | latest   | GA                 |
+
+## Related
+
+- [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) — source SDK
+- [Azure AI Foundry documentation](https://learn.microsoft.com/azure/ai-studio/) — Foundry Agent Service
+- [azure-ai-evaluation docs](https://learn.microsoft.com/python/api/azure-ai-evaluation/) — evaluation SDK
 
 ## License
 

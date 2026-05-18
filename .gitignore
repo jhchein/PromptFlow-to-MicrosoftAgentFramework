@@ -1,9 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Environment
+.env
+.venv/
+venv/
+
+# uv
+.python-version
+
+# IDE
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+
 # OS
 .DS_Store
 Thumbs.db
 Desktop.ini
 
-# Editors
-*.swp
-*.swo
-*~
+# Project internals
+project-spec
+.github/prompts
+.github/instructions
+.github/copilot-instructions.md
+
+# Evaluation outputs
+evaluation_result.json
+**/evaluation_result*.json

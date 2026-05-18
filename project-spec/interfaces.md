@@ -1,6 +1,5 @@
 # Interfaces
 
-Contracts only — signatures, schemas, auth claims. Not implementation.
+N/A — this is a demo/workshop repo with CLI entry points. No API contracts, event schemas, or external interface definitions.
 
-<!-- /bootstrap will populate this file if your project has APIs, events, or other interface contracts.
-     Remove this file if it doesn't apply. -->
+Each example has its own entry point (e.g. `uv run src/<domain>/main.py`) documented in the README.
